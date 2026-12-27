@@ -49,7 +49,7 @@ function twoSamples(v) {
   else g = [v.y1, v.y2].map(i => ({ data: data(i), name: colName(+i) }));
   return { names: g.map(x => x.name), d: g.map(x => x.data), s: g.map(x => stats(x.data)) };
 }
-def({ id: 't2', menu: 'stat', group: BS, name: '2-Sample t', es: 'Dos medias independientes', help: 'Supuestos: muestras independientes y aleatorias, poblaciones normales o n grandes. «Assume equal variances» solo si las desviaciones son parecidas.',
+def({ id: 't2', menu: 'stat', group: BS, name: '2-Sample t', es: 'Dos medias independientes', help: 'Supuestos: muestras independientes y aleatorias, poblaciones normales o n grandes. «Asumir varianzas iguales» solo si las desviaciones son parecidas.',
   fields: [...twoFields, ...sumFields, chkF('pooled', 'Assume equal variances'), muF('d0', 'Hypothesized difference'), altF, confF, chkF('pl', 'Boxplot', false, { show: v => v.src !== 'sum' })].map(f => f.id === 'd0' ? { ...f, def: '0' } : f),
   run(v) {
     const { names, s, d } = twoSamples(v), c = conf(v), d0 = N(v, 'd0', 'diferencia');
@@ -69,7 +69,7 @@ def({ id: 'paired', menu: 'stat', group: BS, name: 'Paired t', es: 'Datos aparea
     const r = ST.t1({ ...s, mu0: d0, conf: c, alt: v.alt });
     return [H('Descriptive Statistics'), extra || descTable(['Difference'], [s]), H('Estimation for Paired Difference'), KV([['Mean', F(s.mean)], ['StDev', F(s.sd)], ['SE Mean', F(r.se)], ciBlock(r.ci, c, 'μ_difference'), ['DF', r.df]]),
       testBlocks({ h0: 'μ_difference = ' + F(d0), h1: 'μ_difference ' + SIGN[v.alt] + ' ' + F(d0), statName: 'T-Value', stat: r.t, p: r.p, alt: v.alt, alpha: 1 - c, distName: 't', params: { df: r.df }, distText: 't con ' + r.df + ' gl' }),
-      diff && v.pl ? G(PL.histogram(diff, 'Differences', true)) : null];
+      diff && v.pl ? G(PL.histogram(diff, 'Diferencias', true)) : null];
   } });
 
 function events(v, col) { // columna binaria -> (eventos, ensayos). Evento = último valor en orden alfanumérico
@@ -111,7 +111,7 @@ def({ id: 'var1', menu: 'stat', group: BS, name: '1 Variance', es: 'Una desviaci
       s0 ? testBlocks({ h0: 'σ = ' + s0, h1: 'σ ' + SIGN[v.alt] + ' ' + s0, statName: 'Chi-Square (gl ' + r.df + ')', stat: r.chi, p: r.p, alt: v.alt, alpha: 1 - c, distName: 'chi2', params: { df: r.df }, distText: 'χ² con ' + r.df + ' gl' }) : null];
   } });
 
-def({ id: 'var2', menu: 'stat', group: BS, name: '2 Variances', es: 'Comparar dos desviaciones (F)', help: 'Test F, que en Minitab se activa en Options > «Use test and confidence intervals based on normal distribution». Exige poblaciones normales. Sin esa opción Minitab usa Bonett/Levene, que aquí no está.',
+def({ id: 'var2', menu: 'stat', group: BS, name: '2 Variances', es: 'Comparar dos desviaciones (F)', help: 'Test F, que en Minitab se activa en Opciones > «Usar prueba e intervalos de confianza basados en la distribución normal». Exige poblaciones normales. Sin esa opción Minitab usa Bonett/Levene, que aquí no está.',
   fields: [...twoFields, ...sumFields.filter(f => f.id[0] !== 'm'), altF, confF],
   run(v) {
     let s, names;
@@ -138,7 +138,7 @@ def({ id: 'norm', menu: 'stat', group: BS, name: 'Normality Test', es: 'Anderson
 
 /* ---- Nonparametrics ---- */
 const NP = 'Stat > Nonparametrics';
-def({ id: 'sign', menu: 'stat', group: NP, name: '1-Sample Sign', es: 'Test del signo', help: 'Para datos apareados, calcula antes la columna de diferencias (Calc > Calculator) y usa mediana 0. Los empates con la mediana se descartan.',
+def({ id: 'sign', menu: 'stat', group: NP, name: '1-Sample Sign', es: 'Test del signo', help: 'Para datos apareados, calcula antes la columna de diferencias (Calc > Calculadora) y usa mediana 0. Los empates con la mediana se descartan.',
   fields: [colF('y', 'Variable'), { ...muF('m0', 'Test median'), def: '0' }, altF, numF('a', 'α', { def: '0,05' })],
   run(v) {
     const d = data(v.y), m0 = N(v, 'm0', 'mediana'), r = ST.sign(d, m0, v.alt), a = N(v, 'a', 'α');
@@ -179,10 +179,10 @@ def({ id: 'anova', menu: 'stat', group: 'Stat > ANOVA', name: 'One-Way', es: 'Co
     const out = [H('Method'), P('H₀: todas las medias son iguales. H₁: no todas las medias son iguales. α = ' + F(1 - c)), H('Analysis of Variance'),
       T(['Source', 'DF', 'Adj SS', 'Adj MS', 'F-Value', 'P-Value'], [['Factor', r.dfF, F(r.ssF), F(r.msF), F(r.F, 2), Fp(r.p)], ['Error', r.dfE, F(r.ssE), F(r.msE), '', ''], ['Total', r.N - 1, F(r.sst), '', '', '']]),
       H('Model Summary'), T(['S', 'R-sq', 'R-sq(adj)', 'R-sq(pred)'], [[F(r.S), F(100 * r.r2, 2) + '%', F(100 * r.r2adj, 2) + '%', F(100 * r.r2pred, 2) + '%']]),
-      H('Means'), T(['Factor', 'N', 'Mean', 'StDev', F(c * 100) + '% CI'], groups.map((g, i) => [g.name, g.n, F(g.mean), F(g.sd), '(' + F(r.ci[i][0]) + '; ' + F(r.ci[i][1]) + ')'])), P('Pooled StDev = ' + F(r.S)),
+      H('Means'), T(['Factor', 'N', 'Mean', 'StDev', F(c * 100) + '% CI'], groups.map((g, i) => [g.name, g.n, F(g.mean), F(g.sd), '(' + F(r.ci[i][0]) + '; ' + F(r.ci[i][1]) + ')'])), P('Desv.Est. agrupada = ' + F(r.S)),
       Math.max(...groups.map(g => g.sd)) > 2 * Math.min(...groups.map(g => g.sd)) ? W('La mayor desviación supera el doble de la menor: la igualdad de varianzas es dudosa.') : null,
       testBlocks({ h0: 'μ₁ = μ₂ = …', h1: 'alguna media es distinta', statName: 'F-Value', stat: r.F, p: r.p, alt: 'greater', alpha: 1 - c, distName: 'F', params: { df1: r.dfF, df2: r.dfE }, distText: 'F(' + r.dfF + '; ' + r.dfE + ')' })];
-    if (raw && v.pl) { const fit = { res: [], fits: [] }; raw.forEach((g, i) => g.data.forEach(x => { fit.res.push(x - groups[i].mean); fit.fits.push(groups[i].mean); })); out.push(G(PL.boxplot(raw, 'Response')), H('Residual Plots'), PL.fourInOne(fit).map(G), P('En «Versus Order» el orden es por grupo, no por orden de recogida.')); }
+    if (raw && v.pl) { const fit = { res: [], fits: [] }; raw.forEach((g, i) => g.data.forEach(x => { fit.res.push(x - groups[i].mean); fit.fits.push(groups[i].mean); })); out.push(G(PL.boxplot(raw, 'Respuesta')), H('Residual Plots'), PL.fourInOne(fit).map(G), P('En «Versus Order» el orden es por grupo, no por orden de recogida.')); }
     return out;
   } });
 
@@ -217,7 +217,7 @@ def({ id: 'line', menu: 'stat', group: RG, name: 'Fitted Line Plot', es: 'Recta 
     const lo = Math.min(...x), hi = Math.max(...x), xs = Array.from({ length: 80 }, (_, i) => lo + (hi - lo) * i / 79), pr = xs.map(a => f.predict(row(a)));
     const lines = [{ pts: xs.map((a, i) => [a, pr[i].fit]) }];
     if (v.band) for (const [key, color] of [['ci', '#16a34a'], ['pi', '#9333ea']]) for (const j of [0, 1]) lines.push({ color, dash: true, pts: xs.map((a, i) => [a, pr[i][key][j]]) });
-    return [P('Regression Equation: ' + eq), T(['S', 'R-sq', 'R-sq(adj)'], [[F(f.S), F(100 * f.r2, 2) + '%', F(100 * f.r2adj, 2) + '%']]), G(PL.xy([{ name: '', x, y }], { title: 'Fitted Line Plot', xlabel: xn, ylabel: yn, lines })), v.band ? P('Verde: intervalo de confianza de la media. Morado: intervalo de predicción.') : null,
+    return [P('Ecuación de regresión: ' + eq), T(['S', 'R-sq', 'R-sq(adj)'], [[F(f.S), F(100 * f.r2, 2) + '%', F(100 * f.r2adj, 2) + '%']]), G(PL.xy([{ name: '', x, y }], { title: 'Gráfica de línea ajustada', xlabel: xn, ylabel: yn, lines })), v.band ? P('Verde: intervalo de confianza de la media. Morado: intervalo de predicción.') : null,
       H('Analysis of Variance'), T(['Source', 'DF', 'SS', 'MS', 'F', 'P'], [['Regression', f.dfR, F(f.ssr), F(f.ssr / f.dfR), F(f.F, 2), Fp(f.pF)], ['Error', f.dfE, F(f.sse), F(f.mse), '', ''], ['Total', f.n - 1, F(f.sst), '', '', '']]), v.res ? PL.fourInOne(f).map(G) : null];
   } });
 
@@ -239,7 +239,7 @@ function design(v) {
   return { y, terms, info, main };
 }
 const regFields = [colF('y', 'Response'), colsF('x', 'Continuous predictors'), colsF('cat', 'Categorical predictors')];
-def({ id: 'reg', menu: 'stat', group: RG, name: 'Fit Regression Model', es: 'Regresión simple y múltiple', help: 'Para transformar variables (ln, raíz, inversa) crea antes la columna en Calc > Calculator. Las categóricas se codifican 0/1 con el primer nivel como referencia.',
+def({ id: 'reg', menu: 'stat', group: RG, name: 'Fit Regression Model', es: 'Regresión simple y múltiple', help: 'Para transformar variables (ln, raíz, inversa) crea antes la columna en Calc > Calculadora. Las categóricas se codifican 0/1 con el primer nivel como referencia.',
   fields: [...regFields, txtF('terms', 'Términos extra (opcional)', { ph: 'x^2  x1*x2', hint: 'Usa los nombres de columna sin espacios, o C1, C2…' }), txtF('new', 'Predict: valores nuevos (opcional)', { ph: 'un valor por predictor, en orden' }), confF, chkF('res', 'Residual Plots (Four in one)', true)],
   run(v) {
     const { y, terms, info } = design(v), c = conf(v), X = y.map((_, i) => [1, ...terms.map(t => t.data[i])]), f = ST.fit(X, y), yn = colName(+v.y), names = ['Constant', ...terms.map(t => t.name)];
@@ -293,7 +293,7 @@ for (const [type, name] of POW) {
         let xs;
         if (isP) { const w = Math.max(Math.abs(r.diff - base) * 2, 0.1); xs = Array.from({ length: 61 }, (_, i) => base - w + 2 * w * i / 60).filter(x => x > 0.001 && x < 0.999 && (o.alt !== 'greater' || x >= base) && (o.alt !== 'less' || x <= base)); }
         else { const w = (Math.abs(r.diff) || o.sigma) * 1.8; const lo = o.alt === 'greater' || type === 'anova' ? 0 : -w, hi = o.alt === 'less' ? 0 : w; xs = Array.from({ length: 61 }, (_, i) => lo + (hi - lo) * i / 60); }
-        out.push(G(PL.xy([{ name: '', x: [r.diff], y: [r.power] }], { title: 'Power Curve (n = ' + r.n + ')', xlabel: dl, ylabel: 'Power', yr: [0, 1.04], lines: [{ pts: xs.map(x => [x, fn(r.n, x)]) }], hlines: [o.alpha] })));
+        out.push(G(PL.xy([{ name: '', x: [r.diff], y: [r.power] }], { title: 'Curva de potencia (n = ' + r.n + ')', xlabel: dl, ylabel: 'Potencia', yr: [0, 1.04], lines: [{ pts: xs.map(x => [x, fn(r.n, x)]) }], hlines: [o.alpha] })));
       }
       return out;
     } });
@@ -355,10 +355,10 @@ gdef('g_scatter', 'Scatterplot', [colF('y', 'Y variable'), colF('x', 'X variable
   const names = g ? [...new Set(g.map(String))].sort() : [''];
   const series = names.map(n => { const ix = x.map((_, i) => i).filter(i => !g || String(g[i]) === n); return { name: n, x: ix.map(i => x[i]), y: ix.map(i => y[i]) }; });
   const lines = v.fit ? series.map((s, i) => { const mx = ST.mean(s.x), my = ST.mean(s.y), sxx = ST.sum(s.x.map(a => (a - mx) ** 2)); if (!sxx) return { pts: [] }; const b1 = ST.sum(s.x.map((a, k) => (a - mx) * (s.y[k] - my))) / sxx, f = { b: [my - b1 * mx, b1] }, lo = Math.min(...s.x), hi = Math.max(...s.x); return { pts: [[lo, f.b[0] + f.b[1] * lo], [hi, f.b[0] + f.b[1] * hi]], color: g ? ['#2563eb', '#dc2626', '#16a34a', '#9333ea'][i % 4] : '#dc2626' }; }) : [];
-  return [G(PL.xy(series, { title: 'Scatterplot of ' + colName(+v.y) + ' vs ' + colName(+v.x), xlabel: colName(+v.x), ylabel: colName(+v.y), lines }))];
+  return [G(PL.xy(series, { title: 'Gráfica de dispersión de ' + colName(+v.y) + ' vs. ' + colName(+v.x), xlabel: colName(+v.x), ylabel: colName(+v.y), lines }))];
 });
 gdef('g_prob', 'Probability Plot', gFields, v => { const d = gData(v); return [G(PL.probplot(d.groups, d.name)), T(['Sample', 'N', 'Mean', 'StDev', 'AD', 'P-Value'], d.groups.map(g => { const r = ST.andersonDarling(g.data); return [g.name, r.n, F(r.mean), F(r.sd), F(r.A, 3), Fp(r.p)]; }))]; });
-gdef('g_ts', 'Time Series Plot', [colsF('y', 'Series')], v => { if (!v.y?.length) throw new Error('Elige una variable'); const series = v.y.map(i => { const d = numeric(i), ix = d.map((x, k) => k).filter(k => d[k] != null); return { name: colName(+i), x: ix.map(k => k + 1), y: ix.map(k => d[k]) }; }); return [G(PL.xy(series, { title: 'Time Series Plot', xlabel: 'Index', connect: true }))]; });
+gdef('g_ts', 'Time Series Plot', [colsF('y', 'Series')], v => { if (!v.y?.length) throw new Error('Elige una variable'); const series = v.y.map(i => { const d = numeric(i), ix = d.map((x, k) => k).filter(k => d[k] != null); return { name: colName(+i), x: ix.map(k => k + 1), y: ix.map(k => d[k]) }; }); return [G(PL.xy(series, { title: 'Gráfica de series de tiempo', xlabel: 'Índice', connect: true }))]; });
 gdef('g_dist', 'Probability Distribution Plot', [...distFields, selF('tail', 'Shaded area', [['right', 'Right tail'], ['left', 'Left tail'], ['both', 'Both tails'], ['mid', 'Middle']]), selF('by', 'Definir por', [['p', 'Probability'], ['x', 'X value']]), numF('prob', 'Probability', { def: '0,05', show: is('by', 'p') }), { ...muF('x1', 'X value 1'), show: is('by', 'x') }, { ...muF('x2', 'X value 2'), show: v => v.by === 'x' && (v.tail === 'mid' || v.tail === 'both') }], v => {
   const { d, title } = getDist(v), I = Infinity; let a, b, reg, p;
   if (v.by === 'p') {
@@ -371,6 +371,7 @@ gdef('g_dist', 'Probability Distribution Plot', [...distFields, selF('tail', 'Sh
 }, 'Área sombreada');
 
 /* ---------- arranque ---------- */
-document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+$('#shade').addEventListener('click', () => { openMenu = null; renderMenu(); });
 render();
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => { });

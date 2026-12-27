@@ -35,7 +35,7 @@ P.histogram = (data, name, fit) => {
   const counts = edges.slice(1).map((e, i) => s.filter(v => v >= edges[i] && (v < e || (i === edges.length - 2 && v <= e))).length);
   const m = ST.mean(s), sd = ST.sd(s), bw = edges[1] - edges[0];
   const ymax = Math.max(...counts, fit && sd > 0 ? n * bw * ST.normPdf(m, m, sd) : 0) * 1.1;
-  const f = frame({ title: 'Histogram of ' + name, xlabel: name, ylabel: 'Frequency', xr: [edges[0], edges[edges.length - 1]], yr: [0, ymax] });
+  const f = frame({ title: 'Histograma de ' + name, xlabel: name, ylabel: 'Frecuencia', xr: [edges[0], edges[edges.length - 1]], yr: [0, ymax] });
   let b = counts.map((c, i) => `<rect x="${f.X(edges[i])}" y="${f.Y(c)}" width="${f.X(edges[i + 1]) - f.X(edges[i])}" height="${f.Y(0) - f.Y(c)}" fill="#93c5fd" stroke="#1d4ed8"/>`).join('');
   if (fit && sd > 0) { let d = ''; for (let i = 0; i <= 120; i++) { const x = edges[0] + (edges[edges.length - 1] - edges[0]) * i / 120; d += (i ? 'L' : 'M') + f.X(x) + ' ' + f.Y(n * bw * ST.normPdf(x, m, sd)); } b += `<path d="${d}" fill="none" stroke="#dc2626" stroke-width="1.6"/>`; }
   return wrap(f, b);
@@ -43,7 +43,7 @@ P.histogram = (data, name, fit) => {
 const range = groups => { const all = groups.flatMap(g => g.data); return pad(Math.min(...all), Math.max(...all)); };
 P.dotplot = (groups, name) => {
   const xr = range(groups), H = Math.max(150, 40 + groups.length * 70);
-  const f = frame({ title: 'Dotplot of ' + name, xlabel: name, xr, yr: [0, groups.length], H, yt: groups.map((g, i) => ({ v: groups.length - i - 0.85, l: groups.length > 1 ? String(g.name).slice(0, 8) : '' })) });
+  const f = frame({ title: 'Gráfica de puntos de ' + name, xlabel: name, xr, yr: [0, groups.length], H, yt: groups.map((g, i) => ({ v: groups.length - i - 0.85, l: groups.length > 1 ? String(g.name).slice(0, 8) : '' })) });
   let b = '';
   groups.forEach((g, i) => {
     const bins = {}, step = (xr[1] - xr[0]) / 70;
@@ -54,7 +54,7 @@ P.dotplot = (groups, name) => {
   return wrap(f, b);
 };
 P.boxplot = (groups, name) => {
-  const f = frame({ title: 'Boxplot of ' + name, ylabel: name, xr: [0, groups.length], yr: range(groups), xt: groups.map((g, i) => ({ v: i + 0.5, l: String(g.name).slice(0, 10) })) });
+  const f = frame({ title: 'Gráfica de caja de ' + name, ylabel: name, xr: [0, groups.length], yr: range(groups), xt: groups.map((g, i) => ({ v: i + 0.5, l: String(g.name).slice(0, 10) })) });
   let b = '';
   groups.forEach((g, i) => {
     const d = ST.describe(g.data), lf = d.q1 - 1.5 * d.iqr, uf = d.q3 + 1.5 * d.iqr, inside = g.data.filter(v => v >= lf && v <= uf);
@@ -85,7 +85,7 @@ P.probplot = (groups, name, o = {}) => {
   const xs = pts.flatMap(p => p.x), [a, b] = pad(Math.min(...xs), Math.max(...xs));
   // recorta las rectas al rango de los datos
   for (const l of lines) { const [[x0, y0], [x1, y1]] = l.pts, sl = (y1 - y0) / (x1 - x0), c = x => [x, y0 + sl * (x - x0)]; l.pts = [c(Math.max(a, x0)), c(Math.min(b, x1))]; }
-  return P.xy(pts, { title: o.title ?? 'Probability Plot of ' + name, xlabel: name, ylabel: 'Percent', yt, yr: [-zmax, zmax], lines, W: o.W, H: o.H });
+  return P.xy(pts, { title: o.title ?? 'Gráfica de probabilidad de ' + name, xlabel: name, ylabel: 'Porcentaje', yt, yr: [-zmax, zmax], lines, W: o.W, H: o.H });
 };
 /* densidad con área sombreada: regions = [[a,b],...] */
 P.dist = (d, regions, title, marks) => {
@@ -116,10 +116,10 @@ P.dist = (d, regions, title, marks) => {
 P.fourInOne = (fit, name) => {
   const o = { W: 360, H: 240 };
   return [
-    P.probplot([{ name: '', data: fit.res }], 'Residual', { title: 'Normal Probability Plot', ...o }),
-    P.xy([{ name: '', x: fit.fits, y: fit.res }], { title: 'Versus Fits', xlabel: 'Fitted Value', ylabel: 'Residual', hlines: [0], ...o }),
-    P.histogram(fit.res, 'Residual', false),
-    P.xy([{ name: '', x: fit.res.map((_, i) => i + 1), y: fit.res }], { title: 'Versus Order', xlabel: 'Observation Order', ylabel: 'Residual', hlines: [0], connect: true, ...o })
+    P.probplot([{ name: '', data: fit.res }], 'Residuo', { title: 'Gráfica de probabilidad normal', ...o }),
+    P.xy([{ name: '', x: fit.fits, y: fit.res }], { title: 'vs. ajustes', xlabel: 'Valor ajustado', ylabel: 'Residuo', hlines: [0], ...o }),
+    P.histogram(fit.res, 'Residuo', false),
+    P.xy([{ name: '', x: fit.res.map((_, i) => i + 1), y: fit.res }], { title: 'vs. orden', xlabel: 'Orden de observación', ylabel: 'Residuo', hlines: [0], connect: true, ...o })
   ];
 };
 window.PL = P;
