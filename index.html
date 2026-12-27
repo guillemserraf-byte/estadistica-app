@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Estadística de bolsillo</title>
+<meta name="claude:search" content="Calculadora estadística para el móvil, al estilo de un programa de análisis de datos. Permite meter datos, hacer contrastes de hipótesis, potencias, ANOVA, regresión, distribuciones y gráficos. En español, con menús en inglés.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Estadística">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--fg:#111827;--mut:#6b7280;--line:#d1d5db;--acc:#1d4ed8;--err:#b91c1c}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0f19;--card:#171d2b;--fg:#f3f4f6;--mut:#9ca3af;--line:#374151;--acc:#60a5fa;--err:#f87171}}
+:root[data-theme=dark]{--bg:#0b0f19;--card:#171d2b;--fg:#f3f4f6;--mut:#9ca3af;--line:#374151;--acc:#60a5fa;--err:#f87171}
+:root[data-theme=light]{--bg:#f3f4f6;--card:#fff;--fg:#111827;--mut:#6b7280;--line:#d1d5db;--acc:#1d4ed8;--err:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+h2{margin:6px 0 10px;font-size:22px}h3{margin:4px 0;font-size:17px}h4{margin:14px 0 6px;font-size:14px;color:var(--mut)}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+button,input,select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px;min-height:44px}
+input[type=text],select,textarea{width:100%}input[type=file]{width:100%;margin:6px 0}
+button{cursor:pointer}
+.primary{display:block;width:100%;background:var(--acc);color:var(--bg);border:0;font-weight:600;margin:8px 0}
+.small{min-height:36px;padding:4px 12px;font-size:14px;flex:none}
+.back{border:0;background:none;color:var(--acc);padding:4px 0}
+.field{margin:8px 0}.field label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+.check{display:flex;gap:10px;align-items:center;margin:8px 0;min-height:36px}.check input{width:22px;height:22px;min-height:0;flex:none}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}.row input{min-width:0;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.menu{display:grid;gap:6px}.menu button{text-align:left}.menu small{display:block;color:var(--mut);font-size:12px}
+.muted,small{color:var(--mut);font-size:13px}.path{color:var(--acc);font-size:13px;margin:0 0 6px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin:4px 0}
+th,td{padding:4px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+.kv{width:100%}.kv td{white-space:normal}
+.result p{margin:8px 0;overflow-wrap:anywhere;font-size:14px}
+.verdict{border-left:4px solid var(--mut);padding:6px 10px;background:var(--bg);border-radius:6px}.verdict.yes{border-color:var(--acc)}
+.warn,.error{color:var(--err)}.error{background:var(--card);border:1px solid var(--err);border-radius:10px;padding:10px;margin:10px 0}
+.plot svg,.png{width:100%;height:auto;border-radius:8px;display:block}
+summary{cursor:pointer;min-height:36px;padding:6px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:4px env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:8px 0;font-size:14px}nav button.on{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body>
+<main></main>
+<nav><button data-tab="datos">Datos</button><button data-tab="stat">Stat</button><button data-tab="graph">Graph</button><button data-tab="calc">Calc</button><button data-tab="hist">Historial</button></nav>
+<script src="stats.js"></script>
+<script src="plots.js"></script>
+<script src="app.js"></script>
+<script src="menus.js"></script>
+</body>
+</html>
